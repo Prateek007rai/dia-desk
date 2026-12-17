@@ -16,3 +16,12 @@ export const getEmployeesQuerySchema = z.object({
 });
 
 export type GetEmployeesQueryInput = z.infer<typeof getEmployeesQuerySchema>;
+
+/**
+ * Validation schema for employee ID route parameter.
+ */
+export const employeeIdParamSchema = z.object({
+  id: z.string().trim().regex(/^[0-9a-fA-F]{24}$/, "Invalid employee ID"),
+});
+
+export type EmployeeIdParamInput = z.infer<typeof employeeIdParamSchema>;

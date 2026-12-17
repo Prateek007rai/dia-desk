@@ -36,3 +36,13 @@ export interface PaginatedEmployeesResponse {
     pagination: PaginationMeta;
   };
 }
+
+/**
+ * Standard response structure for retrieving a single employee.
+ */
+export interface SingleEmployeeResponse {
+  success: boolean;
+  data: {
+    employee: IUser;
+  };
+}

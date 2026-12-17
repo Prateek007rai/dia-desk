@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from "express";
 import { User } from "../models";
+import { CustomError } from "../middlewares/errorHandler";
 
 /**
  * Retrieves a paginated list of employees with optional department,
@@ -85,6 +86,44 @@ export const getEmployees = async (
           hasNextPage: pageNum < totalPages,
           hasPrevPage: pageNum > 1,
         },
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Retrieves a single employee by ID within the authenticated user's company.
+ *
+ * @route GET /api/employees/:id
+ * @param {Request} req - Express request object containing employee ID param and authenticated user.
+ * @param {Response} res - Express response object.
+ * @param {NextFunction} next - Express next middleware function.
+ */
+export const getEmployeeById = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const { id } = req.params;
+
+    const employee = await User.findOne({
+      _id: id,
+      companyId: req.user.companyId,
+    }).select("-password");
+
+    if (!employee) {
+      const error = new Error("Employee not found") as CustomError;
+      error.statusCode = 404;
+      return next(error);
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        employee,
       },
     });
   } catch (error) {

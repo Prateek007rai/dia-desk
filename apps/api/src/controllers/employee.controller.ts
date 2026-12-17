@@ -112,7 +112,10 @@ export const getEmployeeById = async (
     const employee = await User.findOne({
       _id: id,
       companyId: req.user.companyId,
-    }).select("-password");
+    })
+      .select("-password")
+      .populate("departmentId", "name")
+      .populate("managerId", "name email");
 
     if (!employee) {
       const error = new Error("Employee not found") as CustomError;

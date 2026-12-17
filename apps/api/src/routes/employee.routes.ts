@@ -1,7 +1,7 @@
 import { Router } from "express";
-import { getEmployees } from "../controllers/employee.controller";
-import { protect, validateQuery } from "../middlewares";
-import { getEmployeesQuerySchema } from "../validations";
+import { getEmployees, getEmployeeById } from "../controllers/employee.controller";
+import { protect, validateQuery, validateParams } from "../middlewares";
+import { getEmployeesQuerySchema, employeeIdParamSchema } from "../validations";
 
 const router = Router();
 
@@ -11,5 +11,12 @@ const router = Router();
  * @access Private
  */
 router.get("/", protect, validateQuery(getEmployeesQuerySchema), getEmployees);
+
+/**
+ * @route GET /api/employees/:id
+ * @desc Retrieve a single employee by ID
+ * @access Private
+ */
+router.get("/:id", protect, validateParams(employeeIdParamSchema), getEmployeeById);
 
 export default router;

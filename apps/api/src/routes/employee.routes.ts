@@ -1,7 +1,22 @@
 import { Router } from "express";
-import { getEmployees, getEmployeeById } from "../controllers/employee.controller";
-import { protect, validateQuery, validateParams } from "../middlewares";
-import { getEmployeesQuerySchema, employeeIdParamSchema } from "../validations";
+import {
+  getEmployees,
+  getEmployeeById,
+  createEmployee,
+} from "../controllers/employee.controller";
+import {
+  protect,
+  restrictTo,
+  validate,
+  validateQuery,
+  validateParams,
+} from "../middlewares";
+import { UserRole } from "../enums";
+import {
+  getEmployeesQuerySchema,
+  employeeIdParamSchema,
+  createEmployeeSchema,
+} from "../validations";
 
 const router = Router();
 
@@ -11,6 +26,19 @@ const router = Router();
  * @access Private
  */
 router.get("/", protect, validateQuery(getEmployeesQuerySchema), getEmployees);
+
+/**
+ * @route POST /api/employees
+ * @desc Create a new employee (admin/hr only)
+ * @access Private (COMPANY_ADMIN, HR_MANAGER)
+ */
+router.post(
+  "/",
+  protect,
+  restrictTo(UserRole.COMPANY_ADMIN, UserRole.HR_MANAGER),
+  validate(createEmployeeSchema),
+  createEmployee
+);
 
 /**
  * @route GET /api/employees/:id

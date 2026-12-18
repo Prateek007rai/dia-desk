@@ -193,7 +193,10 @@ export const createEmployee = async (
       joinDate: joinDate || new Date(),
     });
 
-    const employee = await User.findById(createdUser._id).select("-password");
+    const employee = await User.findById(createdUser._id)
+      .select("-password")
+      .populate("departmentId", "name")
+      .populate("managerId", "name email");
 
     res.status(201).json({
       success: true,

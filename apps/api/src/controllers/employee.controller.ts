@@ -133,3 +133,75 @@ export const getEmployeeById = async (
     next(error);
   }
 };
+
+/**
+ * Creates a new employee within the authenticated user's company.
+ *
+ * @route POST /api/employees
+ * @param {Request} req - Express request object containing employee payload and authenticated user.
+ * @param {Response} res - Express response object.
+ * @param {NextFunction} next - Express next middleware function.
+ */
+export const createEmployee = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> => {
+  try {
+    const companyId = req.user.companyId;
+    const {
+      name,
+      email,
+      password,
+      role,
+      designation,
+      employmentType,
+      employmentStatus,
+      departmentId,
+      managerId,
+      phone,
+      avatar,
+      dob,
+      gender,
+      joinDate,
+    } = req.body;
+
+    const existingEmployee = await User.findOne({ companyId, email });
+    if (existingEmployee) {
+      const error = new Error(
+        "Employee already exists with this email for this company"
+      ) as CustomError;
+      error.statusCode = 400;
+      return next(error);
+    }
+
+    const createdUser = await User.create({
+      companyId,
+      name,
+      email,
+      password,
+      role,
+      designation,
+      employmentType,
+      employmentStatus,
+      departmentId,
+      managerId,
+      phone,
+      avatar,
+      dob,
+      gender,
+      joinDate: joinDate || new Date(),
+    });
+
+    const employee = await User.findById(createdUser._id).select("-password");
+
+    res.status(201).json({
+      success: true,
+      data: {
+        employee,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};

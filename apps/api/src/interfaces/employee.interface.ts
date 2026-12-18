@@ -46,3 +46,33 @@ export interface SingleEmployeeResponse {
     employee: IUser;
   };
 }
+
+/**
+ * Payload interface for creating a new employee.
+ */
+export interface CreateEmployeePayload {
+  name: string;
+  email: string;
+  password: string;
+  designation: string;
+  role?: string;
+  employmentType?: string;
+  employmentStatus?: string;
+  gender?: string;
+  departmentId?: string;
+  managerId?: string;
+  phone?: string;
+  avatar?: string;
+  dob?: Date;
+  joinDate?: Date;
+}
+
+/**
+ * Standard response structure for creating an employee.
+ */
+export interface CreateEmployeeResponse {
+  success: boolean;
+  data: {
+    employee: IUser;
+  };
+}
